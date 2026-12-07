@@ -2,64 +2,90 @@ import java.io.*;
 import java.util.*;
 
 public class Main {
-    static int N, M;
-    static int[][] graph;
-    static ArrayList<int[]> house = new ArrayList<>();
-    static ArrayList<int[]> chicken = new ArrayList<>();
-    static ArrayList<int[]> selected = new ArrayList<>();
-    static int result = Integer.MAX_VALUE;
-    static boolean[] visited;
-    public static void main(String[] args) throws Exception {
-        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(System.out));
-        StringTokenizer st = new StringTokenizer(br.readLine(), " ");
-
-        N = Integer.parseInt(st.nextToken());
-        M = Integer.parseInt(st.nextToken());
-        graph = new int[N][N];
-
-        for (int i = 0; i < N; i++) {
-            st = new StringTokenizer(br.readLine(), " ");
-            for (int j = 0; j < N; j++) {
-                graph[i][j] = Integer.parseInt(st.nextToken());
-                if (graph[i][j] == 1) {
-                    house.add(new int[]{i, j}); // 집의 좌표 저장
-                } else if (graph[i][j] == 2) {
-                    chicken.add(new int[]{i, j}); // 치킨집의 좌표 저장
-                }
-            }
-        }
-        visited = new boolean[chicken.size()];
-
-        back(0, 0);
-        System.out.println(result); // 출력
-    }
-
-    static void back(int depth, int start) {
-        if (depth == M) { // M개를 뽑아서 selected 리스트에 M개 저장이 끝났다면
-            int sum = 0;
-            for (int[] h : house) { // 모든 집들과 치킨집과의 최소거리를 계산
-                int min = Integer.MAX_VALUE;
-                for (int[] s : selected) { // 선택한 M개의 치킨집과 집의 거리를 계산해 최소거리를 구함
-                    int d = Math.abs(h[0] - s[0]) + Math.abs(h[1] - s[1]);
-                    min = Math.min(d, min);
-                }
-                sum += min; // 그렇게 구한 최소거리를 sum에 저장
-            }
-            result = Math.min(result, sum); // 그렇게 구한 sum들중에 최소값만 저장
+    private static int[] choice;
+    private static int[][] distances;
+    private static int hsize, csize, m, answer;
+    
+    private static void findMin(int start, int depth){
+        if(depth>= m){
+            cityDistance();
             return;
         }
 
-        for (int i = start; i < chicken.size(); i++) { // 모든 치킨집들을 탐색함
-            if (!visited[i]) {
-                visited[i] = true;
-                selected.add(chicken.get(i));
-                back(depth + 1, i + 1);
-                selected.remove(selected.size() - 1);
-                // 탐색이 끝났다면 리스트를 비우기 위한 로직
-                // 배열로 했다면 덮어씌울수 있지만 리스트라 제거해줘야함
-                visited[i] = false;
+        
+        for(int i= start; i< csize; i++){
+            // 이번거 안고른거
+            // findMin(start+1, depth);
+
+            // 이번거 고른거
+            choice[depth]= i;
+            findMin(i+1, depth+1);
+            
+        }
+    }
+
+    private static void cityDistance(){
+        int total= 0;
+        for(int i= 0; i< hsize; i++){
+            int min= Integer.MAX_VALUE;
+            for(int j: choice){
+                min= Math.min(distances[i][j], min);
+            }
+
+            total+= min;
+        }
+
+        answer= Math.min(answer, total);
+    }
+    
+    public static void main(String[] args) throws IOException {
+        BufferedReader br= new BufferedReader(new InputStreamReader(System.in));
+        BufferedWriter bw= new BufferedWriter(new OutputStreamWriter(System.out));
+        
+        
+        // 각 집에서 치킨집까지의 거리 배열 l * k
+        // k중 m개 조합 
+
+        StringTokenizer st= new StringTokenizer(br.readLine());
+        answer= Integer.MAX_VALUE;
+        
+        int n= Integer.parseInt(st.nextToken());
+        m= Integer.parseInt(st.nextToken());
+
+        List<int[]> houses= new ArrayList<>();
+        List<int[]> chickens= new ArrayList<>();
+        
+        for(int i= 0; i< n; i++){
+            st= new StringTokenizer(br.readLine());
+            for(int j=0; j< n; j++){
+                int tmp= Integer.parseInt(st.nextToken());
+                
+                if(tmp==1) houses.add(new int[]{i, j});
+                if(tmp==2) chickens.add(new int[]{i, j});
+            }
+            
+        }
+        hsize= houses.size();
+        csize= chickens.size();
+        choice= new int[m];
+        distances= new int [hsize][csize];
+
+        // 치킨거리 배열 만들기
+        for(int i= 0; i< hsize; i++){
+            int[] house= houses.get(i);
+            for(int j=0; j< csize; j++){
+                int[] chicken= chickens.get(j);
+
+                int distance= Math.abs(house[0]-chicken[0])+ Math.abs(house[1]-chicken[1]);
+                distances[i][j]= distance;
             }
         }
+        
+        findMin(0,0);
+        bw.write(String.valueOf(answer));
+        bw.flush();
+        bw.close();
+        br.close();
+        
     }
 }
