@@ -14,9 +14,7 @@ class Solution {
     
                 int[] dungeon= dungeons[i];
                 
-                if(dungeon[0]> now) {
-                    play(now, dungeons, cnt);
-                } else play(now-dungeon[1], dungeons, cnt+1);
+                if(dungeon[0]<= now) play(now-dungeon[1], dungeons, cnt+1);
                 
                 visited[i]= false;
             }
