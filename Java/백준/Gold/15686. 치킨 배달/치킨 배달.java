@@ -14,9 +14,6 @@ public class Main {
 
         
         for(int i= start; i< csize; i++){
-            // 이번거 안고른거
-            // findMin(start+1, depth);
-
             // 이번거 고른거
             choice[depth]= i;
             findMin(i+1, depth+1);
